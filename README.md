@@ -43,3 +43,24 @@ enseash %
 - `write` peut écrire moins d'octets que demandé, donc `write_message()` boucle jusqu'à ce que tout soit écrit.
 - En cas d'erreur (`-1`), on affiche la cause avec `perror` et on quitte avec `EXIT_FAILURE`. Test : `./enseash_q1 >&-` (sortie standard fermée) affiche `write: Bad file descriptor`.
 - À cette question, le programme s'arrête juste après le prompt. La lecture des commandes arrive à la question 2.
+
+## Question 2 — Exécution de la commande saisie (REPL)
+
+```
+$ ./enseash_q2
+Bienvenue dans le Shell ENSEA.
+Pour quitter, tapez 'exit'.
+enseash % date
+Thu Dec 10 09:10:47 CET 2026
+enseash % hostname
+Hugo
+enseash % notacommand
+notacommand: No such file or directory
+enseash %
+```
+
+- **a) Lecture** : `read_command()` lit l'entrée standard avec `read`, dans un tampon de `MAX_COMMAND_SIZE` octets. On garde une place pour le `'\0'` final, puis on enlève le `'\n'` laissé par la touche Entrée.
+- **b) Exécution** : `execute_command()` fait un `fork`. Le fils remplace son code par la commande avec `execlp`, qui cherche l'exécutable dans le `PATH`. Le père attend la fin du fils avec `waitpid`. Si `execlp` échoue, il revient : le fils affiche alors l'erreur avec `perror` puis se termine avec `exit`. Sans cet `exit`, le fils continuerait en tant que second shell.
+- **c) Retour au prompt** : tout se passe dans une boucle `while` qui réaffiche le prompt après chaque commande. Une ligne vide redonne directement le prompt.
+- Si `read` renvoie 0 (fin de l'entrée), la boucle s'arrête pour ne pas tourner à l'infini. La commande `exit` et le message de sortie arrivent à la question 3.
+- Limite : `read` renvoie ce qui est disponible à ce moment-là. Au clavier, c'est une ligne à la fois. Si plusieurs lignes arrivent en même temps dans un tube (`printf "date\nls\n" | ./enseash_q2`), elles sont lues comme une seule commande.
