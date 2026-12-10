@@ -64,3 +64,21 @@ enseash %
 - **c) Retour au prompt** : tout se passe dans une boucle `while` qui réaffiche le prompt après chaque commande. Une ligne vide redonne directement le prompt.
 - Si `read` renvoie 0 (fin de l'entrée), la boucle s'arrête pour ne pas tourner à l'infini. La commande `exit` et le message de sortie arrivent à la question 3.
 - Limite : `read` renvoie ce qui est disponible à ce moment-là. Au clavier, c'est une ligne à la fois. Si plusieurs lignes arrivent en même temps dans un tube (`printf "date\nls\n" | ./enseash_q2`), elles sont lues comme une seule commande.
+
+## Question 3 — Sortie du shell avec `exit` ou `<ctrl>+d`
+
+```
+$ ./enseash_q3
+Bienvenue dans le Shell ENSEA.
+Pour quitter, tapez 'exit'.
+enseash % date
+Thu Dec 10 09:41:33 CET 2026
+enseash % exit
+Bye bye...
+$
+```
+
+- `is_exit_command()` compare la commande à `EXIT_COMMAND` avec `strncmp` sur `sizeof(EXIT_COMMAND)` octets. Ce nombre compte le `'\0'` final, donc seule la commande exacte `exit` fait quitter : `exitfoo` est lancée comme une commande ordinaire.
+- `<ctrl>+d` ne crée pas de caractère : le terminal signale simplement la fin de l'entrée, et `read` renvoie alors 0. `read_command()` renvoie -1 dans ce cas, et la boucle s'arrête. On écrit d'abord un retour à la ligne, parce que le curseur est encore juste après le prompt.
+- Dans les deux cas, on sort de la boucle, on affiche `EXIT_MESSAGE` (« Bye bye... ») et le programme se termine avec `EXIT_SUCCESS`.
+- `exit` est géré par le shell lui-même (une commande interne, comme dans bash), sans `fork`. Lancée dans un processus fils, elle ne terminerait que le fils.
