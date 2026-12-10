@@ -2,7 +2,7 @@
 
 TP de synthèse de Programmation système, 2ᵉ année, Majeure Informatique (ENSEA).
 
-**Binôme :** _à compléter_
+**Hugo MATHOUX et Samuel GOMRI**
 
 Objectif : réaliser un micro shell, `enseash`, qui lance des commandes et affiche leur code de sortie et leur temps d'exécution.
 

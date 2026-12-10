@@ -2,6 +2,7 @@
  * enseash - ENSEA micro shell
  *
  * Question 1: display a welcome message, followed by a simple prompt.
+ */
 
 #include <stdio.h>
 #include <stdlib.h>
