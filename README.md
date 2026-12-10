@@ -82,3 +82,26 @@ $
 - `<ctrl>+d` ne crée pas de caractère : le terminal signale simplement la fin de l'entrée, et `read` renvoie alors 0. `read_command()` renvoie -1 dans ce cas, et la boucle s'arrête. On écrit d'abord un retour à la ligne, parce que le curseur est encore juste après le prompt.
 - Dans les deux cas, on sort de la boucle, on affiche `EXIT_MESSAGE` (« Bye bye... ») et le programme se termine avec `EXIT_SUCCESS`.
 - `exit` est géré par le shell lui-même (une commande interne, comme dans bash), sans `fork`. Lancée dans un processus fils, elle ne terminerait que le fils.
+
+## Question 4 — Code de retour (ou signal) dans le prompt
+
+```
+$ ./enseash_q4
+Bienvenue dans le Shell ENSEA.
+Pour quitter, tapez 'exit'.
+enseash % true
+enseash [exit:0] % false
+enseash [exit:1] % cat
+                       (cat tué depuis un autre terminal : pkill -9 cat)
+enseash [sign:9] % date
+Thu Dec 10 09:48:25 CET 2026
+enseash [exit:0] %
+```
+
+- `execute_command()` renvoie maintenant l'entier `status` rempli par `waitpid(pid, &status, 0)`. Ce statut est ensuite passé à `display_prompt()`.
+- `display_prompt()` décode le statut avec les macros de `<sys/wait.h>` :
+  - `WIFEXITED(status)` est vrai si la commande s'est terminée normalement. `WEXITSTATUS(status)` donne alors son code de retour, affiché `[exit:N]` ;
+  - `WIFSIGNALED(status)` est vrai si un signal a tué la commande. `WTERMSIG(status)` donne alors le numéro du signal, affiché `[sign:N]`.
+- Le prompt est construit avec `snprintf`, dans un tampon de `MAX_PROMPT_SIZE` octets, puis affiché avec `write`. `snprintf` ne fait qu'écrire dans une chaîne, jamais sur la sortie, et la taille donnée empêche tout dépassement du tampon. Dans les formats, `%%` produit un `%`.
+- Avant la première commande, `status` vaut `NO_STATUS` : on affiche le prompt simple. Une ligne vide garde le statut de la dernière commande lancée, comme `$?` dans bash.
+- Si une commande n'existe pas, le fils se termine avec `EXIT_FAILURE`, donc le prompt affiche `[exit:1]`.
