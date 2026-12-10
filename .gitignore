@@ -1,0 +1,12 @@
+# Compiled binaries (one per question: enseash_q1, enseash_q2, ...)
+enseash_q*
+!enseash_q*.c
+
+# Object files and debug symbols
+*.o
+*.dSYM/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
